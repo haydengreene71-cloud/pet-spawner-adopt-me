@@ -1,0 +1,202 @@
+--// LocalScript (StarterPlayerScripts)
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
+
+local player = Players.LocalPlayer
+
+-- GUI setup
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "PetSpawnerGUI"
+ScreenGui.Parent = player:WaitForChild("PlayerGui")
+
+local mainFrame = Instance.new("Frame")
+mainFrame.Size = UDim2.new(0, 250, 0, 300) -- smaller
+mainFrame.Position = UDim2.new(0.5, -125, 0.7, -150) -- moved down
+mainFrame.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+mainFrame.BorderSizePixel = 0
+mainFrame.AnchorPoint = Vector2.new(0.5, 0.5)
+mainFrame.Parent = ScreenGui
+
+local corner = Instance.new("UICorner")
+corner.CornerRadius = UDim.new(0, 15)
+corner.Parent = mainFrame
+
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, 0, 0, 40)
+title.Position = UDim2.new(0, 0, 0, 0)
+title.BackgroundTransparency = 1
+title.Text = "Pet Spawner"
+title.Font = Enum.Font.GothamBold
+title.TextSize = 22
+title.TextColor3 = Color3.fromRGB(255, 255, 255)
+title.Parent = mainFrame
+
+-- Scroll frame for pets
+local petsFrame = Instance.new("ScrollingFrame")
+petsFrame.Size = UDim2.new(1, -20, 1, -50)
+petsFrame.Position = UDim2.new(0, 10, 0, 40)
+petsFrame.BackgroundTransparency = 1
+petsFrame.ScrollBarThickness = 6
+petsFrame.CanvasSize = UDim2.new(0, 0, 0, 0)
+petsFrame.Parent = mainFrame
+
+local uiList = Instance.new("UIListLayout")
+uiList.Parent = petsFrame
+uiList.SortOrder = Enum.SortOrder.LayoutOrder
+uiList.Padding = UDim.new(0, 8)
+
+-- Replace with the actual pets you own
+local pets = {"Dog", "Cat", "Dragon"} -- Example names
+
+-- Function to spawn pet using Adopt Me RemoteEvent
+local function spawnPet(petName)
+    -- Adopt Me uses this RemoteEvent to summon pets
+    local spawnEvent = ReplicatedStorage:WaitForChild("PetRemote") -- Update if event name differs
+    spawnEvent:FireServer(petName)
+end
+
+-- Create buttons dynamically
+for _, petName in ipairs(pets) do
+    local btn = Instance.new("TextButton")
+    btn.Size = UDim2.new(1, 0, 0, 35)
+    btn.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+    btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    btn.Font = Enum.Font.Gotham
+    btn.TextSize = 18
+    btn.Text = petName
+    btn.Parent = petsFrame
+
+    local btnCorner = Instance.new("UICorner")
+    btnCorner.CornerRadius = UDim.new(0, 8)
+    btnCorner.Parent = btn
+
+    -- Hover effect
+    btn.MouseEnter:Connect(function()
+        TweenService:Create(btn, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(100, 100, 100)}):Play()
+    end)
+    btn.MouseLeave:Connect(function()
+        TweenService:Create(btn, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(60, 60, 60)}):Play()
+    end)
+
+    btn.MouseButton1Click:Connect(function()
+        spawnPet(petName)
+    end)
+end
+
+-- Update scroll canvas size
+petsFrame.CanvasSize = UDim2.new(0, 0, 0, uiList.AbsoluteContentSize.Y)
+uiList:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+    petsFrame.CanvasSize = UDim2.new(0, 0, 0, uiList.AbsoluteContentSize.Y)
+end)
+-- petName(spawnPet)in
+
+--// LocalScript (StarterPlayerScripts)
+
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+
+local player = Players.LocalPlayer
+
+-- Main GUI
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "VisualPetInventory"
+ScreenGui.Parent = player:WaitForChild("PlayerGui")
+
+local mainFrame = Instance.new("Frame")
+mainFrame.Size = UDim2.new(0, 350, 0, 400)
+mainFrame.Position = UDim2.new(0.5, -175, 0.5, -200)
+mainFrame.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+mainFrame.BorderSizePixel = 0
+mainFrame.AnchorPoint = Vector2.new(0.5, 0.5)
+mainFrame.Parent = ScreenGui
+
+local corner = Instance.new("UICorner")
+corner.CornerRadius = UDim.new(0, 25)
+corner.Parent = mainFrame
+
+-- Title
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, 0, 0, 50)
+title.Position = UDim2.new(0, 0, 0, 0)
+title.BackgroundTransparency = 1
+title.Text = "My Pets"
+title.Font = Enum.Font.GothamBold
+title.TextSize = 28
+title.TextColor3 = Color3.fromRGB(255, 255, 255)
+title.Parent = mainFrame
+
+-- Scroll frame
+local scrollFrame = Instance.new("ScrollingFrame")
+scrollFrame.Size = UDim2.new(1, -20, 1, -60)
+scrollFrame.Position = UDim2.new(0, 10, 0, 50)
+scrollFrame.BackgroundTransparency = 1
+scrollFrame.ScrollBarThickness = 10
+scrollFrame.CanvasSize = UDim2.new(0, 0, 0, 0)
+scrollFrame.Parent = mainFrame
+
+local uiList = Instance.new("UIListLayout")
+uiList.Parent = scrollFrame
+uiList.SortOrder = Enum.SortOrder.LayoutOrder
+uiList.Padding = UDim.new(0, 15)
+
+-- Example fake pets
+local fakePets = {
+    {Name = "Dog", Image = "rbxassetid://12345678"},
+    {Name = "Cat", Image = "rbxassetid://12345679"},
+    {Name = "Dragon", Image = "rbxassetid://12345680"},
+    {Name = "Frost Dragon", Image = "rbxassetid://12345681"},
+    {Name = "Shadow Dragon", Image = "rbxassetid://12345682"},
+} -- all appear in player inventory when spawn button hit
+
+-- Function to create fake pet visuals
+local function createPetVisual(pet)
+    local btn = Instance.new("Frame")
+    btn.Size = UDim2.new(1, 0, 0, 70)
+    btn.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+    btn.Parent = scrollFrame
+
+    local btnCorner = Instance.new("UICorner")
+    btnCorner.CornerRadius = UDim.new(0, 15)
+    btnCorner.Parent = btn
+
+    -- Pet icon
+    local icon = Instance.new("ImageLabel")
+    icon.Size = UDim2.new(0, 60, 0, 60)
+    icon.Position = UDim2.new(0, 5, 0.5, -30)
+    icon.BackgroundTransparency = 1
+    icon.Image = pet.Image
+    icon.Parent = btn
+
+    -- Pet name
+    local nameLabel = Instance.new("TextLabel")
+    nameLabel.Size = UDim2.new(1, -70, 1, 0)
+    nameLabel.Position = UDim2.new(0, 70, 0, 0)
+    nameLabel.BackgroundTransparency = 1
+    nameLabel.Text = pet.Name
+    nameLabel.Font = Enum.Font.Gotham
+    nameLabel.TextSize = 20
+    nameLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+    nameLabel.TextXAlignment = Enum.TextXAlignment.Left
+    nameLabel.Parent = btn
+
+    -- Hover effect
+    btn.MouseEnter:Connect(function()
+        TweenService:Create(btn, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(80, 80, 80)}):Play()
+    end)
+    btn.MouseLeave:Connect(function()
+        TweenService:Create(btn, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(50, 50, 50)}):Play()
+    end)
+end
+
+-- Create all fake pets
+for _, pet in ipairs(fakePets) do
+    createPetVisual(pet)
+end
+
+-- Update scroll canvas size dynamically
+scrollFrame.CanvasSize = UDim2.new(0, 0, 0, uiList.AbsoluteContentSize.Y)
+uiList:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+    scrollFrame.CanvasSize = UDim2.new(0, 0, 0, uiList.AbsoluteContentSize.Y)
+end)
